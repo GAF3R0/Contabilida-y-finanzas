@@ -1,92 +1,156 @@
 import { catalogoVacio } from '../models/contabilidadModel.js';
 
-let balanceActual = JSON.parse(JSON.stringify(catalogoVacio));
+let proyectoAgape = {
+    balance: JSON.parse(JSON.stringify(catalogoVacio)),
+    libroDiario: [],
+    ingresos: 0,
+    costos: 0,
+    gastos: 0
+};
 
-export const getBalance = () => balanceActual;
+// --- CONSULTA GENERAL ---
+export const getBalance = () => proyectoAgape;
 
+/**
+ * MOTOR CONTABLE ÚNICO
+ * Procesa cualquier asiento y actualiza automáticamente:
+ * 1. Libro Diario (Historial cronológico)
+ * 2. Libro Mayor (Saldos actuales por cuenta)
+ * 3. Estado de Resultados (Cuentas de resultados)
+ */
+export const registrarAsientoManual = (datos) => {
+    const { folio, fecha, glosa, movimientos } = datos;
+
+    const fechaFinal = fecha || new Date().toISOString().split('T')[0];
+    const folioFinal = folio || (proyectoAgape.libroDiario.length + 1);
+
+    // 1. Registro cronológico en Libro Diario
+    proyectoAgape.libroDiario.push({
+        folio: folioFinal,
+        fecha: fechaFinal,
+        glosa: glosa.toUpperCase(),
+        movimientos
+    });
+
+    // 2. Procesar afectación de cuentas (Partida Doble)
+    movimientos.forEach(mov => {
+        const { cuenta, monto, tipo } = mov;
+        const montoNum = parseFloat(monto);
+        const cuentaUpper = cuenta.toUpperCase();
+
+        // Identificar categoría para el Balance General (Activo, Pasivo o Capital)
+        let cat = 'activo';
+        if (proyectoAgape.balance.pasivo.hasOwnProperty(cuentaUpper)) cat = 'pasivo';
+        if (proyectoAgape.balance.patrimonio.hasOwnProperty(cuentaUpper)) cat = 'patrimonio';
+
+        if (!proyectoAgape.balance[cat][cuentaUpper]) {
+            proyectoAgape.balance[cat][cuentaUpper] = 0;
+        }
+
+        // Actualizar saldos del Mayor (Cargos suman, Abonos restan al saldo neto)
+        if (tipo === 'CARGO') {
+            proyectoAgape.balance[cat][cuentaUpper] += montoNum;
+        } else {
+            proyectoAgape.balance[cat][cuentaUpper] -= montoNum;
+        }
+
+        // 3. Lógica para Estado de Resultados (Basado en nombres de cuenta)
+        if (cuentaUpper.includes("VENTA") || cuentaUpper.includes("INGRESOS")) {
+            proyectoAgape.ingresos += montoNum;
+        } else if (cuentaUpper.includes("COSTO")) {
+            proyectoAgape.costos += montoNum;
+        } else if (cuentaUpper.includes("GASTO") || cuentaUpper.includes("DEPRECIACION")) {
+            proyectoAgape.gastos += montoNum;
+        }
+    });
+
+    return { balance: proyectoAgape };
+};
+
+/**
+ * GENERADOR DE BALANZA DE COMPROBACIÓN
+ * Recorre el Libro Diario para obtener Movimientos Deudores/Acreedores
+ * y extrae los saldos finales del Balance.
+ */
+export const generarBalanza = () => {
+    const balanza = [];
+    // Obtenemos todas las cuentas únicas que han tenido movimientos
+    const cuentasUnicas = [...new Set(proyectoAgape.libroDiario.flatMap(a => a.movimientos.map(m => m.cuenta)))];
+
+    cuentasUnicas.forEach(cuenta => {
+        let movDeudor = 0;
+        let movAcreedor = 0;
+
+        // Sumar movimientos desde el diario
+        proyectoAgape.libroDiario.forEach(asiento => {
+            asiento.movimientos.forEach(m => {
+                if (m.cuenta === cuenta) {
+                    if (m.tipo === 'CARGO') movDeudor += m.monto;
+                    else movAcreedor += m.monto;
+                }
+            });
+        });
+
+        // Calcular saldos
+        const saldoDeudor = (movDeudor - movAcreedor) > 0 ? (movDeudor - movAcreedor) : 0;
+        const saldoAcreedor = (movAcreedor - movDeudor) > 0 ? (movAcreedor - movDeudor) : 0;
+
+        balanza.push({
+            cuenta,
+            movDeudor,
+            movAcreedor,
+            saldoDeudor,
+            saldoAcreedor
+        });
+    });
+
+    return balanza;
+};
+
+// --- FUNCIONES DE ACCESO RÁPIDO (ATAJOS AL MOTOR) ---
 
 export const registrarCuentaLibre = (categoria, nombreCuenta, cantidad) => {
-    const cat = categoria.toLowerCase();
-    const monto = parseFloat(cantidad);
-    const cuentaKey = nombreCuenta.toUpperCase();
-
-    if (!balanceActual[cat][cuentaKey]) balanceActual[cat][cuentaKey] = 0;
-    balanceActual[cat][cuentaKey] += monto;
-    balanceActual.historial = `Registro manual: ${cuentaKey}`;
-    return balanceActual;
+    return registrarAsientoManual({
+        glosa: `APERTURA DE CUENTA: ${nombreCuenta.toUpperCase()}`,
+        movimientos: [{ cuenta: nombreCuenta.toUpperCase(), monto: parseFloat(cantidad), tipo: 'CARGO' }]
+    });
 };
 
 export const registrarCompraInteligente = (tipo, datos) => {
     const { producto, cantidad, precio } = datos;
-    const cant = parseFloat(cantidad);
-    const prec = parseFloat(precio);
-    const subtotal = cant * prec;
+    const subtotal = parseFloat(cantidad) * parseFloat(precio);
     const iva = subtotal * 0.16;
     const total = subtotal + iva;
-
-
     const cuentaActivo = producto.toUpperCase().includes("MERCANCIA") ? "INVENTARIOS" : producto.toUpperCase();
 
-    if (!balanceActual.activo[cuentaActivo]) balanceActual.activo[cuentaActivo] = 0;
-
-    switch (tipo) {
-        case 'CONTADO':
-            if (!balanceActual.activo["IVA ACREDITABLE"]) balanceActual.activo["IVA ACREDITABLE"] = 0;
-            if (!balanceActual.activo["BANCOS"]) balanceActual.activo["BANCOS"] = 0;
-
-            balanceActual.activo[cuentaActivo] += subtotal;
-            balanceActual.activo["IVA ACREDITABLE"] += iva;
-            balanceActual.activo["BANCOS"] -= total;
-            balanceActual.historial = `Compra contado: ${cuentaActivo}`;
-            break;
-
-        case 'CREDITO':
-            if (!balanceActual.activo["IVA POR ACREDITAR"]) balanceActual.activo["IVA POR ACREDITAR"] = 0;
-            if (!balanceActual.pasivo["PROVEEDORES"]) balanceActual.pasivo["PROVEEDORES"] = 0;
-
-            balanceActual.activo[cuentaActivo] += subtotal;
-            balanceActual.activo["IVA POR ACREDITAR"] += iva;
-            balanceActual.pasivo["PROVEEDORES"] += total;
-            balanceActual.historial = `Compra crédito: ${cuentaActivo}`;
-            break;
-
-        case 'MIXTA':
-            if (!balanceActual.activo["IVA ACREDITABLE"]) balanceActual.activo["IVA ACREDITABLE"] = 0;
-            if (!balanceActual.activo["IVA POR ACREDITAR"]) balanceActual.activo["IVA POR ACREDITAR"] = 0;
-            if (!balanceActual.activo["BANCOS"]) balanceActual.activo["BANCOS"] = 0;
-            if (!balanceActual.pasivo["PROVEEDORES"]) balanceActual.pasivo["PROVEEDORES"] = 0;
-
-            const pagoCheque = total * 0.30;
-            const deudaProveedores = total * 0.70;
-
-            balanceActual.activo[cuentaActivo] += subtotal;
-            balanceActual.activo["IVA ACREDITABLE"] += (iva * 0.30);
-            balanceActual.activo["IVA POR ACREDITAR"] += (iva * 0.70);
-            balanceActual.activo["BANCOS"] -= pagoCheque;
-            balanceActual.pasivo["PROVEEDORES"] += deudaProveedores;
-            balanceActual.historial = `Compra mixta (30/70): ${cuentaActivo}`;
-            break;
+    let movimientos = [];
+    if (tipo === 'CONTADO') {
+        movimientos = [
+            { cuenta: cuentaActivo, monto: subtotal, tipo: 'CARGO' },
+            { cuenta: 'IVA ACREDITABLE', monto: iva, tipo: 'CARGO' },
+            { cuenta: 'BANCOS', monto: total, tipo: 'ABONO' }
+        ];
+    } else if (tipo === 'CREDITO') {
+        movimientos = [
+            { cuenta: cuentaActivo, monto: subtotal, tipo: 'CARGO' },
+            { cuenta: 'IVA POR ACREDITAR', monto: iva, tipo: 'CARGO' },
+            { cuenta: 'PROVEEDORES', monto: total, tipo: 'ABONO' }
+        ];
     }
-    return balanceActual;
+
+    return registrarAsientoManual({
+        glosa: `COMPRA DE ${producto.toUpperCase()} (${tipo})`,
+        movimientos
+    });
 };
 
-export const registrarAnticipo = (cantidad) => {
-    const monto = parseFloat(cantidad);
-
-
-    if (isNaN(monto) || monto <= 0) return balanceActual;
-
-
-    if (!balanceActual.activo["BANCOS"]) balanceActual.activo["BANCOS"] = 0;
-
-    if (!balanceActual.pasivo["ANTICIPO DE CLIENTES"]) {
-        balanceActual.pasivo["ANTICIPO DE CLIENTES"] = 0;
-    }
-
-
-    balanceActual.activo["BANCOS"] += monto;
-    balanceActual.pasivo["ANTICIPO DE CLIENTES"] += monto;
-
-    balanceActual.historial = `Anticipo recibido de cliente: $${monto.toLocaleString()}`;
-    return balanceActual;
+export const registrarDepreciacion = (datos) => {
+    const { activo, monto } = datos;
+    return registrarAsientoManual({
+        glosa: `AJUSTE: DEPRECIACION MENSUAL DE ${activo.toUpperCase()}`,
+        movimientos: [
+            { cuenta: "GASTOS POR DEPRECIACION", monto: parseFloat(monto), tipo: "CARGO" },
+            { cuenta: `DEPRECIACION ACUMULADA DE ${activo.toUpperCase()}`, monto: parseFloat(monto), tipo: "ABONO" }
+        ]
+    });
 };

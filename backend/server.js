@@ -3,8 +3,10 @@ import cors from 'cors';
 import {
     getBalance,
     registrarCuentaLibre,
-    registrarCompraInteligente, // Función unificada
-    registrarAnticipo
+    registrarCompraInteligente,
+    registrarAnticipo,
+    registrarAsientoManual,
+    registrarDepreciacion
 } from './controllers/contabilidadController.js';
 
 const app = express();
@@ -18,17 +20,21 @@ app.post('/api/transaccion_libre', (req, res) => {
     res.json(registrarCuentaLibre(categoria, cuenta, cantidad));
 });
 
-// --- RUTA UNIFICADA PARA COMPRAS ---
 app.post('/api/compra_inteligente', (req, res) => {
     const { tipo, ...datos } = req.body;
-    // 'tipo' será 'CONTADO', 'CREDITO' o 'MIXTA' enviado desde el front
-    const nuevoBalance = registrarCompraInteligente(tipo, datos);
-    res.json({ balance: nuevoBalance });
+    res.json(registrarCompraInteligente(tipo, datos));
 });
 
 app.post('/api/anticipo_cliente', (req, res) => {
-    const { cantidad } = req.body;
-    res.json({ balance: registrarAnticipo(cantidad) });
+    res.json(registrarAnticipo(req.body.cantidad));
 });
 
-app.listen(5000, () => console.log("🚀 Servidor corregido en http://localhost:5000"));
+app.post('/api/registrar_asiento_manual', (req, res) => {
+    res.json(registrarAsientoManual(req.body));
+});
+
+app.post('/api/registrar_depreciacion', (req, res) => {
+    res.json(registrarDepreciacion(req.body));
+});
+
+app.listen(5000, () => console.log("🚀 Servidor integral AGAPE en puerto 5000"));
