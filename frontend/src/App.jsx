@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import BalanceGeneral from './components/BalanceGeneral';
+import ChatbotNIF from './components/ChatbotNIF';
 
 /**
  * SISTEMA CONTABLE INTEGRAL - AGAPE, S.A. DE C.V.
@@ -278,6 +279,7 @@ function App() {
           <center><button onClick={() => setSeccion('MENU')} className="menu-btn" style={{ marginTop: '15px' }}>Cerrar Reporte</button></center>
         </div>
       )}
+      <ChatbotNIF />
       <style>{`
         .app-container { width: 100vw; min-height: 100vh; background: #f4f7f6; padding: 20px; color: #333; font-family: sans-serif; }
         header { text-align: center; margin-bottom: 30px; color: #1a365d; }

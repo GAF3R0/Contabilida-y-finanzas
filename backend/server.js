@@ -4,10 +4,10 @@ import {
     getBalance,
     registrarCuentaLibre,
     registrarCompraInteligente,
-    registrarAnticipo,
     registrarAsientoManual,
     registrarDepreciacion
 } from './controllers/contabilidadController.js';
+import { chatbotReply } from './controllers/chatbotController.js';
 
 const app = express();
 app.use(cors());
@@ -25,10 +25,6 @@ app.post('/api/compra_inteligente', (req, res) => {
     res.json(registrarCompraInteligente(tipo, datos));
 });
 
-app.post('/api/anticipo_cliente', (req, res) => {
-    res.json(registrarAnticipo(req.body.cantidad));
-});
-
 app.post('/api/registrar_asiento_manual', (req, res) => {
     res.json(registrarAsientoManual(req.body));
 });
@@ -36,5 +32,8 @@ app.post('/api/registrar_asiento_manual', (req, res) => {
 app.post('/api/registrar_depreciacion', (req, res) => {
     res.json(registrarDepreciacion(req.body));
 });
+
+// ── Chatbot NIF ──────────────────────────────────────────────────────────────
+app.post('/api/chatbot', chatbotReply);
 
 app.listen(5000, () => console.log("🚀 Servidor integral AGAPE en puerto 5000"));
