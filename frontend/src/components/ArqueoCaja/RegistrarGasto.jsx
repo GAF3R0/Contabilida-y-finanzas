@@ -31,14 +31,14 @@ export default function RegistrarGasto({ caja, onGasto }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setMsg({ tipo: 'ok', texto: `✅ Gasto registrado. Asiento #${data.gasto.id} asentado en el Libro Diario.` });
+        setMsg({ tipo: 'ok', texto: `Gasto registrado. Asiento #${data.gasto.id} asentado en el Libro Diario.` });
         onGasto(data.caja);
         setForm({ descripcion: '', categoria: 'Papelería', monto: '', comprobante: '', fecha: hoy });
       } else {
-        setMsg({ tipo: 'err', texto: `⚠️ ${data.error}` });
+        setMsg({ tipo: 'err', texto: `Aviso: ${data.error}` });
       }
     } catch {
-      setMsg({ tipo: 'err', texto: '❌ Error al conectar con el servidor.' });
+      setMsg({ tipo: 'err', texto: 'Error: Error al conectar con el servidor.' });
     }
     setLoading(false);
   };
@@ -52,11 +52,11 @@ export default function RegistrarGasto({ caja, onGasto }) {
 
       {/* ── Formulario ── */}
       <div className="caja-form-card" style={{ flex: '1 1 340px' }}>
-        <h3 className="caja-section-title">📝 Nuevo Gasto</h3>
+        <h3 className="caja-section-title">Nuevo Gasto</h3>
 
         {!caja?.abierta && (
           <div className="caja-alert caja-alert-err">
-            ⚠️ Debes abrir la caja chica primero (pestaña "Apertura").
+            Aviso: Debes abrir la caja chica primero (pestaña "Apertura").
           </div>
         )}
 
@@ -97,7 +97,7 @@ export default function RegistrarGasto({ caja, onGasto }) {
               disabled={!caja?.abierta} />
           </div>
           <button type="submit" className="caja-btn-primary" disabled={loading || !caja?.abierta}>
-            {loading ? '⏳ Registrando...' : '📝 Registrar Gasto'}
+            {loading ? 'Registrando...' : 'Registrar Gasto'}
           </button>
         </form>
 
@@ -113,7 +113,7 @@ export default function RegistrarGasto({ caja, onGasto }) {
 
       {/* ── Tabla de gastos ── */}
       <div className="caja-form-card" style={{ flex: '2 1 500px' }}>
-        <h3 className="caja-section-title">🧾 Gastos del Período</h3>
+        <h3 className="caja-section-title">Gastos del Período</h3>
         <div className="caja-table-wrap">
           <table className="caja-table">
             <thead>

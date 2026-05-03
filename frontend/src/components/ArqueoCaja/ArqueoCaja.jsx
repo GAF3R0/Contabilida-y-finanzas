@@ -10,11 +10,11 @@ import LibroDiarioCaja from './LibroDiarioCaja';
 const API = 'http://localhost:5000/api';
 
 const TABS = [
-  { id: 'apertura', label: '🔓 Apertura',      icon: '🔓' },
-  { id: 'gastos',   label: '📝 Gastos',         icon: '📝' },
-  { id: 'recuento', label: '💵 Recuento Físico', icon: '💵' },
-  { id: 'reporte',  label: '📋 Reporte Arqueo',  icon: '📋' },
-  { id: 'diario',   label: '📒 Libro Diario',    icon: '📒' },
+  { id: 'apertura', label: 'Apertura',      icon: '' },
+  { id: 'gastos',   label: 'Gastos',         icon: '' },
+  { id: 'recuento', label: 'Recuento Físico', icon: '' },
+  { id: 'reporte',  label: 'Reporte Arqueo',  icon: '' },
+  { id: 'diario',   label: 'Libro Diario',    icon: '' },
 ];
 
 export default function ArqueoCaja({ onVolver }) {
@@ -67,13 +67,13 @@ export default function ArqueoCaja({ onVolver }) {
       {/* ── Header del módulo ── */}
       <div className="caja-modulo-header">
         <div className="caja-modulo-title-wrap">
-          <span className="caja-modulo-icon">💰</span>
+          <span className="caja-modulo-icon"></span>
           <div>
             <h2 className="caja-modulo-title">Caja Chica</h2>
             <p className="caja-modulo-sub">
               {caja?.abierta
-                ? `📌 Caja abierta · Fondo: $${(caja.fondoInicial || 0).toLocaleString()} · Saldo: $${(caja.saldoDisponible || 0).toLocaleString()}`
-                : '⚠️ Caja sin abrir'}
+                ? `Info: Caja abierta · Fondo: $${(caja.fondoInicial || 0).toLocaleString()} · Saldo: $${(caja.saldoDisponible || 0).toLocaleString()}`
+                : 'Aviso: Caja sin abrir'}
             </p>
           </div>
         </div>

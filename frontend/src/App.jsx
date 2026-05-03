@@ -6,7 +6,6 @@ import ArqueoCaja from './components/ArqueoCaja/ArqueoCaja';
 /**
  * SISTEMA CONTABLE INTEGRAL - AGAPE, S.A. DE C.V.
  * Alumno: Erick Gamaliel Fuentes Rodriguez
- * Institución: UNACH - Ingeniería en Desarrollo y Tecnologías de Software
  */
 
 function App() {
@@ -67,40 +66,39 @@ function App() {
     switch (seccion) {
       case 'REGISTRO_DIARIO_MANUAL':
         return (
-          <div className="form-container" style={{ maxWidth: '650px' }}>
+          <div className="form-container">
             <h3>Nuevo Asiento Manual (Libro Diario)</h3>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <input type="number" placeholder="Folio" style={{ flex: 1 }} value={formData.folio} onChange={e => setFormData({ ...formData, folio: e.target.value })} />
-              <input type="date" style={{ flex: 2 }} value={formData.fecha} onChange={e => setFormData({ ...formData, fecha: e.target.value })} />
+            <div className="form-row">
+              <input type="number" placeholder="Folio" value={formData.folio} onChange={e => setFormData({ ...formData, folio: e.target.value })} />
+              <input type="date" value={formData.fecha} onChange={e => setFormData({ ...formData, fecha: e.target.value })} />
             </div>
-            <input type="text" placeholder="Concepto / Glosa" value={formData.glosa} onChange={e => setFormData({ ...formData, glosa: e.target.value })} />
-            <div style={{ display: 'flex', gap: '5px', marginTop: '10px' }}>
-              <input type="text" placeholder="Cuenta" value={formData.cuenta} onChange={e => setFormData({ ...formData, cuenta: e.target.value.toUpperCase() })} style={{ flex: 2 }} />
-              <input type="number" placeholder="Monto" value={formData.cantidad} onChange={e => setFormData({ ...formData, cantidad: e.target.value })} style={{ flex: 1 }} />
+            <div className="form-row">
+              <input type="text" placeholder="Concepto / Glosa" value={formData.glosa} onChange={e => setFormData({ ...formData, glosa: e.target.value })} />
+            </div>
+            <div className="form-row">
+              <input type="text" placeholder="Cuenta" value={formData.cuenta} onChange={e => setFormData({ ...formData, cuenta: e.target.value.toUpperCase() })} />
+              <input type="number" placeholder="Monto" value={formData.cantidad} onChange={e => setFormData({ ...formData, cantidad: e.target.value })} />
               <select value={formData.tipoMov} onChange={e => setFormData({ ...formData, tipoMov: e.target.value })}>
-                <option value="CARGO">Debe</option>
-                <option value="ABONO">Haber</option>
+                <option value="CARGO">Debe (Cargo)</option>
+                <option value="ABONO">Haber (Abono)</option>
               </select>
-              <button onClick={() => {
+              <button className="btn-primary" style={{ padding: '0.6rem 1rem' }} onClick={() => {
                 if (!formData.cuenta || !formData.cantidad) return alert("Ingrese cuenta y monto");
                 setMovimientosTemp([...movimientosTemp, { cuenta: formData.cuenta, monto: parseFloat(formData.cantidad), tipo: formData.tipoMov }]);
                 setFormData({ ...formData, cuenta: '', cantidad: '' });
               }}>+</button>
             </div>
-            <ul style={{ textAlign: 'left', fontSize: '0.85rem', background: '#f8fafc', padding: '10px', borderRadius: '5px' }}>
-              {movimientosTemp.map((m, i) => <li key={i}><strong>{m.tipo}:</strong> {m.cuenta} - ${m.monto.toLocaleString()}</li>)}
+            <ul style={{ listStyle: 'none', padding: 0, marginTop: '1rem', borderTop: '1px solid var(--border)' }}>
+              {movimientosTemp.map((m, i) => <li key={i} style={{ padding: '0.5rem 0', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between' }}><strong>{m.tipo}:</strong> {m.cuenta} <span>${m.monto.toLocaleString()}</span></li>)}
             </ul>
-            <button onClick={() => enviarOperacion('registrar_asiento_manual', {
-              folio: formData.folio,
-              fecha: formData.fecha,
-              glosa: formData.glosa,
-              movimientos: movimientosTemp
-            })}>Guardar Asiento Completo</button>
-            <button onClick={() => setSeccion('MENU')} className="btn-secondary">Cancelar</button>
+            <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+              <button className="btn-primary" onClick={() => enviarOperacion('registrar_asiento_manual', { folio: formData.folio, fecha: formData.fecha, glosa: formData.glosa, movimientos: movimientosTemp })}>Guardar Asiento Completo</button>
+              <button onClick={() => setSeccion('MENU')} className="btn-secondary">Cancelar</button>
+            </div>
           </div>
         );
 
-      case 'BALANZA':
+      case 'BALANZA': {
         const cuentasUnicas = [...new Set(balance?.libroDiario?.flatMap(a => a.movimientos.map(m => m.cuenta)))];
         let tD = 0, tA = 0, tSD = 0, tSA = 0;
         const balanzaFilas = cuentasUnicas.map(c => {
@@ -114,7 +112,7 @@ function App() {
         });
 
         return (
-          <div className="form-container" style={{ maxWidth: '950px' }}>
+          <div className="report-container">
             <h3>Balanza de Comprobación</h3>
             <table className="report-table">
               <thead>
@@ -122,18 +120,29 @@ function App() {
               </thead>
               <tbody>
                 {balanzaFilas.map((f, i) => (
-                  <tr key={i}><td>{f.c}</td><td>$ {f.debe.toLocaleString()}</td><td>$ {f.haber.toLocaleString()}</td><td>$ {f.sD.toLocaleString()}</td><td>$ {f.sA.toLocaleString()}</td></tr>
+                  <tr key={i}>
+                    <td>{f.c}</td>
+                    <td className="monto-right">${f.debe.toLocaleString()}</td>
+                    <td className="monto-right">${f.haber.toLocaleString()}</td>
+                    <td className="monto-right">${f.sD.toLocaleString()}</td>
+                    <td className="monto-right">${f.sA.toLocaleString()}</td>
+                  </tr>
                 ))}
-                <tr style={{ fontWeight: 'bold', background: '#f1f5f9' }}>
-                  <td>SUMAS IGUALES</td><td>$ {tD.toLocaleString()}</td><td>$ {tA.toLocaleString()}</td><td>$ {tSD.toLocaleString()}</td><td>$ {tSA.toLocaleString()}</td>
+                <tr className="res-row total">
+                  <td>SUMAS IGUALES</td>
+                  <td className="monto-right">${tD.toLocaleString()}</td>
+                  <td className="monto-right">${tA.toLocaleString()}</td>
+                  <td className="monto-right">${tSD.toLocaleString()}</td>
+                  <td className="monto-right">${tSA.toLocaleString()}</td>
                 </tr>
               </tbody>
             </table>
-            <button onClick={() => setSeccion('MENU')} style={{ marginTop: '15px' }}>Volver</button>
+            <button onClick={() => setSeccion('MENU')} className="btn-back">Volver al Menú</button>
           </div>
         );
+      }
 
-      case 'DEPRECIACION':
+      case 'DEPRECIACION': {
         const tasa = TASAS_LEY[formData.producto] || 0;
         const inversion = parseFloat(formData.inversionInicial) || 0;
         const depAnual = inversion * tasa;
@@ -142,42 +151,42 @@ function App() {
 
         return (
           <div className="form-container">
-            <h3>Reporte de Depreciación (Cálculo)</h3>
-            <div className="field">
-              <label>Activo Fijo:</label>
+            <h3>Calculo de Depreciación</h3>
+            <div className="form-row">
               <select value={formData.producto} onChange={e => setFormData({ ...formData, producto: e.target.value })}>
-                <option value="">-- Seleccionar Activo --</option>
+                <option value="">Seleccionar Activo</option>
                 {Object.keys(TASAS_LEY).map(k => <option key={k} value={k}>{k}</option>)}
               </select>
             </div>
-            <div className="field">
-              <label>Inversión Inicial (MOI):</label>
-              <input type="number" placeholder="$ 0.00" value={formData.inversionInicial} onChange={e => setFormData({ ...formData, inversionInicial: e.target.value })} />
+            <div className="form-row">
+              <input type="number" placeholder="Inversión Inicial (MOI)" value={formData.inversionInicial} onChange={e => setFormData({ ...formData, inversionInicial: e.target.value })} />
             </div>
             {formData.producto && (
-              <div className="info-box" style={{ background: '#f0f9ff', padding: '15px', borderRadius: '8px', margin: '10px 0', fontSize: '0.9rem', borderLeft: '4px solid #0ea5e9', textAlign: 'left' }}>
-                <p><strong>Porcentaje de Ley:</strong> {tasa * 100}%</p>
-                <p><strong>Depreciación Anual:</strong> $ {depAnual.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                <p><strong>Depreciación Mensual:</strong> $ {depMensual.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+              <div style={{ background: 'var(--bg-gradient)', padding: '1rem', borderRadius: '8px', marginBottom: '1.25rem', border: '1px solid var(--border)' }}>
+                <p style={{ fontWeight: 'bold', color: 'var(--primary)' }}>Tasa de Ley: {tasa * 100}%</p>
+                <p>Depreciación Anual: ${depAnual.toLocaleString()}</p>
+                <p>Depreciación Mensual: ${depMensual.toLocaleString()}</p>
               </div>
             )}
-            <div className="field">
-              <label>Meses a depreciar:</label>
-              <input type="number" value={formData.mesesADepreciar} onChange={e => setFormData({ ...formData, mesesADepreciar: e.target.value })} />
+            <div className="form-row">
+              <input type="number" placeholder="Meses a depreciar" value={formData.mesesADepreciar} onChange={e => setFormData({ ...formData, mesesADepreciar: e.target.value })} />
             </div>
-            <button className="btn-primary" style={{ background: '#059669' }} onClick={() => {
-              if (!formData.producto || inversion <= 0) return alert("Complete los datos");
-              enviarOperacion('registrar_depreciacion', { activo: formData.producto, monto: totalAsiento });
-            }}>Registrar en Diario (${totalAsiento.toLocaleString()})</button>
-            <button onClick={() => setSeccion('MENU')} className="btn-secondary">Volver</button>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button className="btn-primary" onClick={() => {
+                  if (!formData.producto || inversion <= 0) return alert("Complete los datos requeridos");
+                  enviarOperacion('registrar_depreciacion', { activo: formData.producto, monto: totalAsiento });
+              }}>Registrar Diario (${totalAsiento.toLocaleString()})</button>
+              <button onClick={() => setSeccion('MENU')} className="btn-secondary">Volver</button>
+            </div>
           </div>
         );
+      }
 
-      case 'LIBRO_MAYOR':
+      case 'LIBRO_MAYOR': {
         const cuentasMayor = [...new Set(balance?.libroDiario?.flatMap(a => a.movimientos.map(m => m.cuenta)))];
         return (
-          <div className="form-container" style={{ maxWidth: '900px' }}>
-            <h3>Libro Mayor (Esquemas T)</h3>
+          <div className="report-container">
+            <h3>Libro Mayor</h3>
             <div className="mayor-grid">
               {cuentasMayor.map(cuenta => {
                 const movs = balance.libroDiario.flatMap(a => a.movimientos).filter(m => m.cuenta === cuenta);
@@ -187,87 +196,103 @@ function App() {
                     <div className="t-header">{cuenta}</div>
                     <div className="t-body">
                       <div className="t-debe">
-                        {movs.filter(m => m.tipo === 'CARGO').map((m, i) => <div key={i}>$ {m.monto.toLocaleString()}</div>)}
+                        <div style={{ borderBottom: '2px solid var(--border)', marginBottom: '5px', fontSize: '0.8rem', opacity: 0.8, color: 'var(--primary)', fontWeight: 'bold' }}>DEBE</div>
+                        {movs.filter(m => m.tipo === 'CARGO').map((m, i) => <div key={i}>${m.monto.toLocaleString()}</div>)}
                       </div>
                       <div className="t-haber">
-                        {movs.filter(m => m.tipo === 'ABONO').map((m, i) => <div key={i}>$ {m.monto.toLocaleString()}</div>)}
+                        <div style={{ borderBottom: '2px solid var(--border)', marginBottom: '5px', fontSize: '0.8rem', opacity: 0.8, color: 'var(--secondary)', fontWeight: 'bold' }}>HABER</div>
+                        {movs.filter(m => m.tipo === 'ABONO').map((m, i) => <div key={i}>${m.monto.toLocaleString()}</div>)}
                       </div>
                     </div>
                     <div className="t-footer">
-                      <div className="t-left">{saldo > 0 ? `SD: $${saldo.toLocaleString()}` : ''}</div>
-                      <div className="t-right">{saldo < 0 ? `SA: $${Math.abs(saldo).toLocaleString()}` : ''}</div>
+                      <div>{saldo > 0 ? `SD: $${saldo.toLocaleString()}` : ''}</div>
+                      <div>{saldo < 0 ? `SA: $${Math.abs(saldo).toLocaleString()}` : ''}</div>
                     </div>
                   </div>
                 );
               })}
             </div>
-            <button onClick={() => setSeccion('MENU')} style={{ marginTop: '15px' }}>Volver</button>
+            <button onClick={() => setSeccion('MENU')} className="btn-back">Volver al Menú</button>
           </div>
         );
+      }
 
       case 'LIBRO_DIARIO':
         return (
-          <div className="form-container" style={{ maxWidth: '950px' }}>
-            <h3>Libro Diario - AGAPE, S.A. DE C.V.</h3>
+          <div className="report-container">
+            <h3>Libro Diario</h3>
             <table className="report-table">
               <thead>
-                <tr><th>Fecha</th><th>Folio</th><th>Concepto / Cuentas</th><th>Debe ($)</th><th>Haber ($)</th></tr>
+                <tr><th>Fecha / Folio</th><th>Cuentas y Concepto</th><th>Debe</th><th>Haber</th></tr>
               </thead>
               <tbody>
                 {balance?.libroDiario?.map((asiento, i) => (
                   <React.Fragment key={i}>
-                    <tr style={{ backgroundColor: '#f1f5f9', fontWeight: 'bold' }}>
-                      <td>{asiento.fecha}</td><td>{asiento.folio}</td><td colSpan="3">{asiento.glosa}</td>
+                    <tr className="diario-header">
+                      <td>{asiento.fecha} | {asiento.folio}</td>
+                      <td colSpan="3">{asiento.glosa}</td>
                     </tr>
                     {asiento.movimientos.map((m, j) => (
                       <tr key={`${i}-${j}`}>
-                        <td></td><td></td>
-                        <td style={{ paddingLeft: m.tipo === 'ABONO' ? '40px' : '10px', fontStyle: m.tipo === 'ABONO' ? 'italic' : 'normal' }}>{m.cuenta}</td>
-                        <td style={{ textAlign: 'right' }}>{m.tipo === 'CARGO' ? m.monto.toLocaleString() : '-'}</td>
-                        <td style={{ textAlign: 'right' }}>{m.tipo === 'ABONO' ? m.monto.toLocaleString() : '-'}</td>
+                        <td></td>
+                        <td className={m.tipo === 'ABONO' ? 'diario-cuenta-abono' : 'diario-cuenta-cargo'}>{m.cuenta}</td>
+                        <td className="monto-right">{m.tipo === 'CARGO' ? m.monto.toLocaleString() : '-'}</td>
+                        <td className="monto-right">{m.tipo === 'ABONO' ? m.monto.toLocaleString() : '-'}</td>
                       </tr>
                     ))}
                   </React.Fragment>
                 ))}
               </tbody>
             </table>
-            <button onClick={() => setSeccion('MENU')} style={{ marginTop: '15px' }}>Volver</button>
+            <button onClick={() => setSeccion('MENU')} className="btn-back">Volver al Menú</button>
           </div>
         );
 
       case 'EDO_RESULTADOS':
         return (
-          <div className="form-container">
-            <h3>Estado de Resultados</h3>
+          <div className="report-container">
+            <h3 style={{textAlign: 'center', marginBottom: '2rem'}}>Estado de Resultados</h3>
             <div className="edo-res-grid">
-              <div className="res-row"><span>(+) Ingresos:</span><span>${balance?.ingresos?.toLocaleString() || '0.00'}</span></div>
-              <div className="res-row"><span>(-) Costos:</span><span>${balance?.costos?.toLocaleString() || '0.00'}</span></div>
-              <div className="res-row total"><span>(=) Utilidad Bruta:</span><span>${((balance?.ingresos || 0) - (balance?.costos || 0)).toLocaleString()}</span></div>
-              <div className="res-row"><span>(-) Gastos:</span><span>${balance?.gastos?.toLocaleString() || '0.00'}</span></div>
-              <div className="res-row total final"><span>UTILIDAD NETA:</span><span>${((balance?.ingresos || 0) - (balance?.costos || 0) - (balance?.gastos || 0)).toLocaleString()}</span></div>
+              <div className="res-row"><span>Ingresos / Ventas:</span><span>${balance?.ingresos?.toLocaleString() || '0.00'}</span></div>
+              <div className="res-row"><span>Costos:</span><span>${balance?.costos?.toLocaleString() || '0.00'}</span></div>
+              <div className="res-row total"><span>Utilidad Bruta:</span><span>${((balance?.ingresos || 0) - (balance?.costos || 0)).toLocaleString()}</span></div>
+              <div className="res-row"><span>Gastos de Operación:</span><span>${balance?.gastos?.toLocaleString() || '0.00'}</span></div>
+              <div className="res-row final"><span>Utilidad Neta:</span><span>${((balance?.ingresos || 0) - (balance?.costos || 0) - (balance?.gastos || 0)).toLocaleString()}</span></div>
             </div>
-            <button onClick={() => setSeccion('MENU')}>Volver</button>
+            <button onClick={() => setSeccion('MENU')} className="btn-back">Volver al Menú</button>
           </div>
         );
 
       default:
         return (
           <div className="menu-grid">
-            <h4 className="span-2">Operaciones Contables</h4>
-            <button onClick={() => setSeccion('REGISTRO_DIARIO_MANUAL')}>Registrar Asiento (Diario)</button>
-            <button onClick={() => setSeccion('DEPRECIACION')}>Calcular Depreciación</button>
-            <button
-              onClick={() => setSeccion('CAJA_CHICA')}
-              style={{ background: 'linear-gradient(135deg, #064e3b, #065f46)', gridColumn: 'span 2', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-            >
-              💰 Arqueo de Caja Chica
+            <div className="menu-section-label">Operaciones Contables</div>
+            <button onClick={() => setSeccion('REGISTRO_DIARIO_MANUAL')}>
+              <span className="menu-icon">LD</span> Registro Diario
             </button>
-            <h4 className="span-2">Estados Financieros</h4>
-            <button className="btn-report" onClick={() => setSeccion('LIBRO_DIARIO')}>Libro Diario</button>
-            <button className="btn-report" onClick={() => setSeccion('LIBRO_MAYOR')}>Libro Mayor</button>
-            <button className="btn-report" onClick={() => setSeccion('BALANZA')}>Balanza Comprobación</button>
-            <button className="btn-report" onClick={() => setSeccion('EDO_RESULTADOS')}>Estado de Resultados</button>
-            <button className="btn-report" onClick={() => setSeccion('BALANCE_GRAL')}>Balance General</button>
+            <button onClick={() => setSeccion('DEPRECIACION')}>
+              <span className="menu-icon">DP</span> Depreciación
+            </button>
+            <button className="btn-caja-full" onClick={() => setSeccion('CAJA_CHICA')}>
+              Arqueo de Caja Chica
+            </button>
+            
+            <div className="menu-section-label">Reportes Financieros</div>
+            <button onClick={() => setSeccion('LIBRO_DIARIO')}>
+              <span className="menu-icon">DI</span> Libro Diario
+            </button>
+            <button onClick={() => setSeccion('LIBRO_MAYOR')}>
+              <span className="menu-icon">MA</span> Libro Mayor
+            </button>
+            <button onClick={() => setSeccion('BALANZA')}>
+              <span className="menu-icon">BC</span> Balanza de Comprobación
+            </button>
+            <button onClick={() => setSeccion('EDO_RESULTADOS')}>
+              <span className="menu-icon">ER</span> Estado de Resultados
+            </button>
+            <button onClick={() => setSeccion('BALANCE_GRAL')}>
+              <span className="menu-icon">BG</span> Balance General
+            </button>
           </div>
         );
     }
@@ -275,51 +300,29 @@ function App() {
 
   return (
     <div className="app-container">
-      {/* Módulo Caja Chica — toma toda la pantalla cuando está activo */}
       {seccion === 'CAJA_CHICA' ? (
         <ArqueoCaja onVolver={() => { setSeccion('MENU'); fetchBalance(); }} />
       ) : (
         <>
-          <header>
+          <header className="app-header">
             <h1>AGAPE, S.A. DE C.V.</h1>
-            <p><strong>{balance?.nombre || "Erick Gamaliel Fuentes Rodriguez"}</strong></p>
+            <p>Sistema Contable Integral - {balance?.nombre || "Erick Gamaliel Fuentes Rodriguez"}</p>
+            <span className="badge">Plataforma ERP</span>
           </header>
-          {renderFormulario()}
-          {seccion === 'BALANCE_GRAL' && (
-            <div style={{ marginTop: '40px' }}>
-              <BalanceGeneral data={balance} />
-              <center><button onClick={() => setSeccion('MENU')} className="menu-btn" style={{ marginTop: '15px' }}>Cerrar Reporte</button></center>
-            </div>
-          )}
+          
+          <main className="app-body">
+            {renderFormulario()}
+            {seccion === 'BALANCE_GRAL' && (
+              <div style={{ marginTop: '2.5rem', paddingTop: '2.5rem', borderTop: '2px dashed var(--border)' }}>
+                <BalanceGeneral data={balance} />
+                <button onClick={() => setSeccion('MENU')} className="btn-back">Cerrar Balance</button>
+              </div>
+            )}
+          </main>
+          
           <ChatbotNIF />
         </>
       )}
-      <style>{`
-        .app-container { width: 100vw; min-height: 100vh; background: #f4f7f6; padding: 20px; color: #333; font-family: sans-serif; }
-        header { text-align: center; margin-bottom: 30px; color: #1a365d; }
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 700px; margin: auto; }
-        .span-2 { grid-column: span 2; border-bottom: 2px solid #ccc; padding: 10px 0; font-weight: bold; }
-        button { padding: 15px; background: #1a365d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .btn-report { background: #2d3748; }
-        .btn-secondary { background: #cbd5e0; color: #333; margin-top: 10px; }
-        .form-container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 10px; }
-        .field { display: flex; flex-direction: column; gap: 5px; text-align: left; }
-        label { font-size: 0.9rem; font-weight: bold; }
-        input, select { padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
-        .report-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; background: white; }
-        .report-table th, .report-table td { padding: 10px; border: 1px solid #cbd5e0; text-align: left; }
-        .mayor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
-        .t-account { border: 2px solid #1a365d; background: white; }
-        .t-header { text-align: center; font-weight: bold; border-bottom: 2px solid #1a365d; padding: 5px; background: #f1f5f9; }
-        .t-body { display: flex; min-height: 80px; font-size: 0.75rem; }
-        .t-debe { width: 50%; border-right: 1px solid #1a365d; padding: 5px; text-align: left; }
-        .t-haber { width: 50%; padding: 5px; text-align: right; }
-        .t-footer { display: flex; justify-content: space-between; border-top: 1px solid #000; font-weight: bold; padding: 2px 5px; font-size: 0.8rem; }
-        .edo-res-grid { background: #fff; padding: 15px; border: 1px solid #ddd; }
-        .res-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-        .total { font-weight: bold; border-top: 1px solid #000; padding-top: 5px; }
-        .final { color: #059669; border-top: 2px double #000; }
-      `}</style>
     </div>
   );
 }

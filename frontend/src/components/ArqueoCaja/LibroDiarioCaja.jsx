@@ -16,7 +16,7 @@ export default function LibroDiarioCaja({ libroDiario }) {
   if (asientosCaja.length === 0) {
     return (
       <div className="caja-form-card">
-        <h3 className="caja-section-title">📒 Libro Diario — Caja Chica</h3>
+        <h3 className="caja-section-title">Libro Diario — Caja Chica</h3>
         <div className="caja-alert caja-alert-err">
           No hay asientos de Caja Chica aún. Abre la caja y registra gastos para
           que aparezcan aquí automáticamente.
@@ -27,7 +27,7 @@ export default function LibroDiarioCaja({ libroDiario }) {
 
   return (
     <div className="caja-form-card">
-      <h3 className="caja-section-title">📒 Libro Diario — Caja Chica</h3>
+      <h3 className="caja-section-title">Libro Diario — Caja Chica</h3>
       <p className="caja-subtitle">
         Asientos generados automáticamente al abrir la caja y registrar gastos.
       </p>

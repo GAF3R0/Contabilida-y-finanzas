@@ -39,20 +39,20 @@ export default function RecuentoFisico({ caja, onRecuento }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setMsg({ tipo: 'ok', texto: '✅ Recuento guardado correctamente.' });
+        setMsg({ tipo: 'ok', texto: 'Recuento guardado correctamente.' });
         onRecuento(data.caja);
       } else {
-        setMsg({ tipo: 'err', texto: `⚠️ ${data.error}` });
+        setMsg({ tipo: 'err', texto: `Aviso: ${data.error}` });
       }
     } catch {
-      setMsg({ tipo: 'err', texto: '❌ Error al conectar con el servidor.' });
+      setMsg({ tipo: 'err', texto: 'Error: Error al conectar con el servidor.' });
     }
     setLoading(false);
   };
 
   return (
     <div className="caja-form-card">
-      <h3 className="caja-section-title">💵 Recuento Físico del Efectivo</h3>
+      <h3 className="caja-section-title">Recuento Físico del Efectivo</h3>
       <p className="caja-subtitle">
         Ingresa las cantidades de cada denominación existente en caja. Los importes
         se calculan automáticamente.
@@ -60,14 +60,14 @@ export default function RecuentoFisico({ caja, onRecuento }) {
 
       {!caja?.abierta && (
         <div className="caja-alert caja-alert-err">
-          ⚠️ Debes abrir la caja chica primero (pestaña "Apertura").
+          Aviso: Debes abrir la caja chica primero (pestaña "Apertura").
         </div>
       )}
 
       <div className="recuento-grid">
         {/* Billetes */}
         <div>
-          <h4 className="recuento-subtitulo">💵 Billetes</h4>
+          <h4 className="recuento-subtitulo">Billetes</h4>
           <table className="caja-table">
             <thead>
               <tr><th>Denominación</th><th>Cantidad</th><th>Importe</th></tr>
@@ -154,7 +154,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
         onClick={handleGuardar}
         disabled={loading || !caja?.abierta}
       >
-        {loading ? '⏳ Guardando...' : '💾 Guardar Recuento'}
+        {loading ? 'Guardando...' : 'Guardar Recuento'}
       </button>
 
       {msg && <div className={`caja-alert caja-alert-${msg.tipo}`}>{msg.texto}</div>}

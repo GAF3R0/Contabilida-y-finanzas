@@ -32,20 +32,20 @@ export default function AperturaCaja({ onApertura }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setMsg({ tipo: 'ok', texto: '✅ Caja abierta. Asiento contable generado automáticamente.' });
+        setMsg({ tipo: 'ok', texto: 'Caja abierta. Asiento contable generado automáticamente.' });
         onApertura(data.caja);
       } else {
-        setMsg({ tipo: 'err', texto: `⚠️ ${data.error}` });
+        setMsg({ tipo: 'err', texto: `Aviso: ${data.error}` });
       }
     } catch {
-      setMsg({ tipo: 'err', texto: '❌ Error al conectar con el servidor.' });
+      setMsg({ tipo: 'err', texto: 'Error: Error al conectar con el servidor.' });
     }
     setLoading(false);
   };
 
   return (
     <div className="caja-form-card">
-      <h3 className="caja-section-title">🔓 Apertura de Caja Chica</h3>
+      <h3 className="caja-section-title">Apertura de Caja Chica</h3>
       <p className="caja-subtitle">
         Complete los datos del acta e ingrese el fondo inicial. Se generará un
         asiento automático en el Libro Diario.
@@ -80,7 +80,7 @@ export default function AperturaCaja({ onApertura }) {
         </div>
 
         <div className="caja-fondo-wrap">
-          <label className="caja-fondo-label">💰 Fondo Inicial (MXN)</label>
+          <label className="caja-fondo-label">Fondo Inicial (MXN)</label>
           <div className="caja-monto-input">
             <span className="caja-prefix">$</span>
             <input
@@ -98,7 +98,7 @@ export default function AperturaCaja({ onApertura }) {
         </div>
 
         <button type="submit" className="caja-btn-primary" disabled={loading}>
-          {loading ? '⏳ Procesando...' : '🔓 Abrir Caja Chica'}
+          {loading ? 'Procesando...' : 'Abrir Caja Chica'}
         </button>
       </form>
 

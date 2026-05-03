@@ -116,7 +116,7 @@ export default function ChatbotNIF() {
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: `👋 ¡Hola! Soy el **Asistente NIF**.\n\nEstoy aquí para responder tus dudas sobre las **Normas de Información Financiera** mexicanas.\n\nEscribe tu pregunta o elige una opción rápida 👇`,
+      text: `¡Hola! Soy el **Asistente NIF**.\n\nEstoy aquí para responder tus dudas sobre las **Normas de Información Financiera** mexicanas.\n\nEscribe tu pregunta o elige una opción rápida `,
       id: 0
     }
   ]);
@@ -162,7 +162,7 @@ export default function ChatbotNIF() {
     } catch {
       setMessages(prev => [...prev, {
         role: 'bot',
-        text: '⚠️ Error de conexión con el servidor. Asegúrate de que el backend esté corriendo en el puerto 5000.',
+        text: 'Aviso: Error de conexión con el servidor. Asegúrate de que el backend esté corriendo en el puerto 5000.',
         id: Date.now() + 1
       }]);
     } finally {
@@ -193,7 +193,7 @@ export default function ChatbotNIF() {
         onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
         onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
       >
-        <span style={{ fontSize: 26 }}>{open ? '✕' : '💬'}</span>
+        <span style={{ fontSize: 26 }}>{open ? 'X' : 'Chat'}</span>
       </button>
 
       {/* ── Ventana del chat ── */}
@@ -221,7 +221,7 @@ export default function ChatbotNIF() {
               width: 40, height: 40, borderRadius: '50%',
               background: 'rgba(255,255,255,0.15)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20
-            }}>🤖</div>
+            }}>NIF</div>
             <div>
               <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>Asistente NIF</div>
               <div style={{ color: '#93c5fd', fontSize: '0.72rem' }}>AGAPE, S.A. de C.V. • Motor de intenciones</div>
@@ -243,7 +243,7 @@ export default function ChatbotNIF() {
                 animation: 'msgFadeIn 0.2s ease-out'
               }}>
                 {msg.role === 'bot' && (
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#1e3a8a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>🤖</div>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#1e3a8a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>NIF</div>
                 )}
                 <div style={{
                   maxWidth: '82%', padding: '10px 13px',
@@ -264,7 +264,7 @@ export default function ChatbotNIF() {
             {/* Loading indicator */}
             {loading && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#1e3a8a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🤖</div>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#1e3a8a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>NIF</div>
                 <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.07)', borderRadius: '4px 14px 14px 14px', border: '1px solid rgba(255,255,255,0.1)' }}>
                   <div style={{ display: 'flex', gap: 4 }}>
                     {[0, 1, 2].map(n => (
@@ -327,7 +327,7 @@ export default function ChatbotNIF() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
               }}
             >
-              ➤
+              >
             </button>
           </div>
 
