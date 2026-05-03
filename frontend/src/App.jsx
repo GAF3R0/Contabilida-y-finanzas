@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import BalanceGeneral from './components/BalanceGeneral';
 import ChatbotNIF from './components/ChatbotNIF';
+import ArqueoCaja from './components/ArqueoCaja/ArqueoCaja';
 
 /**
  * SISTEMA CONTABLE INTEGRAL - AGAPE, S.A. DE C.V.
@@ -255,6 +256,12 @@ function App() {
             <h4 className="span-2">Operaciones Contables</h4>
             <button onClick={() => setSeccion('REGISTRO_DIARIO_MANUAL')}>Registrar Asiento (Diario)</button>
             <button onClick={() => setSeccion('DEPRECIACION')}>Calcular Depreciación</button>
+            <button
+              onClick={() => setSeccion('CAJA_CHICA')}
+              style={{ background: 'linear-gradient(135deg, #064e3b, #065f46)', gridColumn: 'span 2', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+            >
+              💰 Arqueo de Caja Chica
+            </button>
             <h4 className="span-2">Estados Financieros</h4>
             <button className="btn-report" onClick={() => setSeccion('LIBRO_DIARIO')}>Libro Diario</button>
             <button className="btn-report" onClick={() => setSeccion('LIBRO_MAYOR')}>Libro Mayor</button>
@@ -268,18 +275,25 @@ function App() {
 
   return (
     <div className="app-container">
-      <header>
-        <h1>AGAPE, S.A. DE C.V.</h1>
-        <p><strong>{balance?.nombre || "Erick Gamaliel Fuentes Rodriguez"}</strong></p>
-      </header>
-      {renderFormulario()}
-      {seccion === 'BALANCE_GRAL' && (
-        <div style={{ marginTop: '40px' }}>
-          <BalanceGeneral data={balance} />
-          <center><button onClick={() => setSeccion('MENU')} className="menu-btn" style={{ marginTop: '15px' }}>Cerrar Reporte</button></center>
-        </div>
+      {/* Módulo Caja Chica — toma toda la pantalla cuando está activo */}
+      {seccion === 'CAJA_CHICA' ? (
+        <ArqueoCaja onVolver={() => { setSeccion('MENU'); fetchBalance(); }} />
+      ) : (
+        <>
+          <header>
+            <h1>AGAPE, S.A. DE C.V.</h1>
+            <p><strong>{balance?.nombre || "Erick Gamaliel Fuentes Rodriguez"}</strong></p>
+          </header>
+          {renderFormulario()}
+          {seccion === 'BALANCE_GRAL' && (
+            <div style={{ marginTop: '40px' }}>
+              <BalanceGeneral data={balance} />
+              <center><button onClick={() => setSeccion('MENU')} className="menu-btn" style={{ marginTop: '15px' }}>Cerrar Reporte</button></center>
+            </div>
+          )}
+          <ChatbotNIF />
+        </>
       )}
-      <ChatbotNIF />
       <style>{`
         .app-container { width: 100vw; min-height: 100vh; background: #f4f7f6; padding: 20px; color: #333; font-family: sans-serif; }
         header { text-align: center; margin-bottom: 30px; color: #1a365d; }
