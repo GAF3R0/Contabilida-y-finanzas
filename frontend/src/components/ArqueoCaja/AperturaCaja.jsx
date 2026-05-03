@@ -14,11 +14,10 @@ export default function AperturaCaja({ onApertura }) {
     periodo:      '',
     fondoInicial: '',
   });
-  const [msg, setMsg] = useState(null); // { tipo: 'ok'|'err', texto }
+  const [msg,     setMsg]     = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,23 +31,23 @@ export default function AperturaCaja({ onApertura }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setMsg({ tipo: 'ok', texto: '✅ Caja abierta. Asiento contable generado automáticamente.' });
+        setMsg({ tipo: 'ok', texto: 'Caja abierta correctamente. Asiento contable generado en el Libro Diario general.' });
         onApertura(data.caja);
       } else {
-        setMsg({ tipo: 'err', texto: `⚠️ ${data.error}` });
+        setMsg({ tipo: 'err', texto: data.error });
       }
     } catch {
-      setMsg({ tipo: 'err', texto: '❌ Error al conectar con el servidor.' });
+      setMsg({ tipo: 'err', texto: 'Error de conexión. Verifique que el servidor esté activo.' });
     }
     setLoading(false);
   };
 
   return (
     <div className="caja-form-card">
-      <h3 className="caja-section-title">🔓 Apertura de Caja Chica</h3>
+      <div className="caja-section-title">Apertura de Caja Chica</div>
       <p className="caja-subtitle">
-        Complete los datos del acta e ingrese el fondo inicial. Se generará un
-        asiento automático en el Libro Diario.
+        Complete los datos del acta e ingrese el fondo inicial. El asiento contable se registrará
+        automáticamente en el Libro Diario general.
       </p>
 
       <form onSubmit={handleSubmit} className="caja-form">
@@ -80,9 +79,9 @@ export default function AperturaCaja({ onApertura }) {
         </div>
 
         <div className="caja-fondo-wrap">
-          <label className="caja-fondo-label">💰 Fondo Inicial (MXN)</label>
+          <label className="caja-fondo-label">Fondo Inicial (MXN)</label>
           <div className="caja-monto-input">
-            <span className="caja-prefix">$</span>
+            <span className="caja-prefix">MXN $</span>
             <input
               type="number"
               name="fondoInicial"
@@ -98,22 +97,21 @@ export default function AperturaCaja({ onApertura }) {
         </div>
 
         <button type="submit" className="caja-btn-primary" disabled={loading}>
-          {loading ? '⏳ Procesando...' : '🔓 Abrir Caja Chica'}
+          {loading ? 'Procesando...' : 'Abrir Caja Chica'}
         </button>
       </form>
 
-      {msg && (
-        <div className={`caja-alert caja-alert-${msg.tipo}`}>{msg.texto}</div>
-      )}
+      {msg && <div className={`caja-alert caja-alert-${msg.tipo}`}>{msg.texto}</div>}
 
       <div className="caja-asiento-info">
-        <strong>Asiento automático que se generará:</strong>
+        <strong>Asiento contable que se generará en el Libro Diario:</strong>
         <div className="caja-asiento-preview">
           <div className="caja-asiento-row cargo">
-            <span>CAJA CHICA</span><span>CARGO → $[Fondo]</span>
+            <span>CAJA CHICA</span><span>DEBE (Cargo) — $[Fondo Inicial]</span>
           </div>
           <div className="caja-asiento-row abono">
-            <span style={{ paddingLeft: '2rem' }}>BANCOS</span><span>ABONO → $[Fondo]</span>
+            <span style={{ paddingLeft: '2rem' }}>BANCOS</span>
+            <span>HABER (Abono) — $[Fondo Inicial]</span>
           </div>
         </div>
       </div>

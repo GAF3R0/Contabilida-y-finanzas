@@ -7,8 +7,7 @@ const fmt = (n) => Number(n || 0).toLocaleString('es-MX', { style: 'currency', c
 const BILLETES = [1000, 500, 200, 100, 50, 20];
 const MONEDAS  = [20, 10, 5, 2, 1, 0.5];
 
-const initCantidades = (denoms) =>
-  Object.fromEntries(denoms.map((d) => [d, 0]));
+const initCantidades = (denoms) => Object.fromEntries(denoms.map((d) => [d, 0]));
 
 export default function RecuentoFisico({ caja, onRecuento }) {
   const [billetes, setBilletes] = useState(initCantidades(BILLETES));
@@ -16,7 +15,6 @@ export default function RecuentoFisico({ caja, onRecuento }) {
   const [msg,      setMsg]      = useState(null);
   const [loading,  setLoading]  = useState(false);
 
-  // Si ya hay recuento guardado, cargarlo
   useEffect(() => {
     if (caja?.recuento) {
       setBilletes({ ...initCantidades(BILLETES), ...caja.recuento.billetes });
@@ -24,8 +22,8 @@ export default function RecuentoFisico({ caja, onRecuento }) {
     }
   }, [caja?.recuento]);
 
-  const subBilletes = BILLETES.reduce((s, d) => s + d * (parseInt(billetes[d]) || 0), 0);
-  const subMonedas  = MONEDAS .reduce((s, d) => s + d * (parseFloat(monedas[d])  || 0), 0);
+  const subBilletes   = BILLETES.reduce((s, d) => s + d * (parseInt(billetes[d])  || 0), 0);
+  const subMonedas    = MONEDAS .reduce((s, d) => s + d * (parseFloat(monedas[d]) || 0), 0);
   const totalEfectivo = subBilletes + subMonedas;
 
   const handleGuardar = async () => {
@@ -39,35 +37,35 @@ export default function RecuentoFisico({ caja, onRecuento }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setMsg({ tipo: 'ok', texto: '✅ Recuento guardado correctamente.' });
+        setMsg({ tipo: 'ok', texto: 'Recuento físico guardado correctamente.' });
         onRecuento(data.caja);
       } else {
-        setMsg({ tipo: 'err', texto: `⚠️ ${data.error}` });
+        setMsg({ tipo: 'err', texto: data.error });
       }
     } catch {
-      setMsg({ tipo: 'err', texto: '❌ Error al conectar con el servidor.' });
+      setMsg({ tipo: 'err', texto: 'Error de conexión con el servidor.' });
     }
     setLoading(false);
   };
 
   return (
     <div className="caja-form-card">
-      <h3 className="caja-section-title">💵 Recuento Físico del Efectivo</h3>
+      <div className="caja-section-title">Recuento Físico del Efectivo</div>
       <p className="caja-subtitle">
-        Ingresa las cantidades de cada denominación existente en caja. Los importes
+        Ingrese las cantidades de cada denominación existente en caja. Los importes
         se calculan automáticamente.
       </p>
 
       {!caja?.abierta && (
         <div className="caja-alert caja-alert-err">
-          ⚠️ Debes abrir la caja chica primero (pestaña "Apertura").
+          La caja chica no ha sido abierta. Acceda a la pestaña "Apertura de Caja".
         </div>
       )}
 
       <div className="recuento-grid">
         {/* Billetes */}
         <div>
-          <h4 className="recuento-subtitulo">💵 Billetes</h4>
+          <div className="recuento-subtitulo">Billetes</div>
           <table className="caja-table">
             <thead>
               <tr><th>Denominación</th><th>Cantidad</th><th>Importe</th></tr>
@@ -84,9 +82,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
                         className="recuento-qty"
                         min="0"
                         value={billetes[d]}
-                        onChange={(e) =>
-                          setBilletes({ ...billetes, [d]: e.target.value })
-                        }
+                        onChange={(e) => setBilletes({ ...billetes, [d]: e.target.value })}
                         disabled={!caja?.abierta}
                       />
                     </td>
@@ -97,8 +93,8 @@ export default function RecuentoFisico({ caja, onRecuento }) {
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={2}><strong>Subtotal Billetes</strong></td>
-                <td className="monto-cell"><strong>{fmt(subBilletes)}</strong></td>
+                <td colSpan={2}>Subtotal Billetes</td>
+                <td className="monto-cell">{fmt(subBilletes)}</td>
               </tr>
             </tfoot>
           </table>
@@ -106,7 +102,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
 
         {/* Monedas */}
         <div>
-          <h4 className="recuento-subtitulo">🪙 Monedas</h4>
+          <div className="recuento-subtitulo">Monedas</div>
           <table className="caja-table">
             <thead>
               <tr><th>Denominación</th><th>Cantidad</th><th>Importe</th></tr>
@@ -123,9 +119,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
                         className="recuento-qty"
                         min="0"
                         value={monedas[d]}
-                        onChange={(e) =>
-                          setMonedas({ ...monedas, [d]: e.target.value })
-                        }
+                        onChange={(e) => setMonedas({ ...monedas, [d]: e.target.value })}
                         disabled={!caja?.abierta}
                       />
                     </td>
@@ -136,8 +130,8 @@ export default function RecuentoFisico({ caja, onRecuento }) {
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={2}><strong>Subtotal Monedas</strong></td>
-                <td className="monto-cell"><strong>{fmt(subMonedas)}</strong></td>
+                <td colSpan={2}>Subtotal Monedas</td>
+                <td className="monto-cell">{fmt(subMonedas)}</td>
               </tr>
             </tfoot>
           </table>
@@ -145,7 +139,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
       </div>
 
       <div className="caja-total-banner">
-        <span>TOTAL EFECTIVO FÍSICO</span>
+        <span>TOTAL EFECTIVO FÍSICO EN CAJA</span>
         <strong>{fmt(totalEfectivo)}</strong>
       </div>
 
@@ -154,7 +148,7 @@ export default function RecuentoFisico({ caja, onRecuento }) {
         onClick={handleGuardar}
         disabled={loading || !caja?.abierta}
       >
-        {loading ? '⏳ Guardando...' : '💾 Guardar Recuento'}
+        {loading ? 'Guardando...' : 'Guardar Recuento'}
       </button>
 
       {msg && <div className={`caja-alert caja-alert-${msg.tipo}`}>{msg.texto}</div>}

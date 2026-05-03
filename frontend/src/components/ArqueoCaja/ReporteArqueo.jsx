@@ -45,8 +45,8 @@ export default function ReporteArqueo({ caja }) {
   if (!caja?.abierta) {
     return (
       <div className="caja-form-card">
-        <div className="caja-alert caja-alert-err">
-          ⚠️ Debes abrir la caja chica primero para generar el reporte.
+        <div className="caja-alert caja-alert-err" style={{ marginTop: 0 }}>
+          La caja chica no ha sido abierta. Acceda a la pestana "Apertura de Caja" para inicializar el fondo.
         </div>
       </div>
     );
@@ -79,10 +79,10 @@ export default function ReporteArqueo({ caja }) {
       {/* Botón imprimir (no se imprime) */}
       <div className="caja-print-bar no-print">
         <button className="caja-btn-primary" onClick={() => window.print()}>
-          🖨️ Imprimir / Guardar PDF
+          Imprimir / Exportar PDF
         </button>
         <span className="caja-print-hint">
-          Se abrirá el diálogo de impresión del navegador
+          Se abrira el dialogo de impresion del navegador
         </span>
       </div>
 

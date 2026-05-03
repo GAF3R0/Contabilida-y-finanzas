@@ -258,9 +258,9 @@ function App() {
             <button onClick={() => setSeccion('DEPRECIACION')}>Calcular Depreciación</button>
             <button
               onClick={() => setSeccion('CAJA_CHICA')}
-              style={{ background: 'linear-gradient(135deg, #064e3b, #065f46)', gridColumn: 'span 2', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+              style={{ background: 'linear-gradient(135deg, #1e3a5f, #1e40af)', gridColumn: 'span 2', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
             >
-              💰 Arqueo de Caja Chica
+              Arqueo de Caja Chica
             </button>
             <h4 className="span-2">Estados Financieros</h4>
             <button className="btn-report" onClick={() => setSeccion('LIBRO_DIARIO')}>Libro Diario</button>

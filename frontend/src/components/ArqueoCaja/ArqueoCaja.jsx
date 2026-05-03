@@ -1,5 +1,4 @@
 // frontend/src/components/ArqueoCaja/ArqueoCaja.jsx
-// Componente contenedor MVC — Vista principal del módulo Caja Chica
 import React, { useState, useEffect } from 'react';
 import AperturaCaja    from './AperturaCaja';
 import RegistrarGasto  from './RegistrarGasto';
@@ -10,20 +9,19 @@ import LibroDiarioCaja from './LibroDiarioCaja';
 const API = 'http://localhost:5000/api';
 
 const TABS = [
-  { id: 'apertura', label: '🔓 Apertura',      icon: '🔓' },
-  { id: 'gastos',   label: '📝 Gastos',         icon: '📝' },
-  { id: 'recuento', label: '💵 Recuento Físico', icon: '💵' },
-  { id: 'reporte',  label: '📋 Reporte Arqueo',  icon: '📋' },
-  { id: 'diario',   label: '📒 Libro Diario',    icon: '📒' },
+  { id: 'apertura', label: 'Apertura de Caja' },
+  { id: 'gastos',   label: 'Registro de Gastos' },
+  { id: 'recuento', label: 'Recuento Físico' },
+  { id: 'reporte',  label: 'Reporte Arqueo' },
+  { id: 'diario',   label: 'Libro Diario' },
 ];
 
 export default function ArqueoCaja({ onVolver }) {
-  const [tab,          setTab]         = useState('apertura');
-  const [caja,         setCaja]        = useState(null);
-  const [libroDiario,  setLibroDiario] = useState([]);
-  const [error,        setError]       = useState(null);
+  const [tab,         setTab]        = useState('apertura');
+  const [caja,        setCaja]       = useState(null);
+  const [libroDiario, setLibroDiario]= useState([]);
+  const [error,       setError]      = useState(null);
 
-  // Carga inicial del estado de caja y libro diario
   const fetchEstado = async () => {
     try {
       const [resCaja, resBalance] = await Promise.all([
@@ -35,61 +33,60 @@ export default function ArqueoCaja({ onVolver }) {
       setCaja(dataCaja);
       setLibroDiario(dataBalance.libroDiario || []);
     } catch {
-      setError('No se pudo conectar con el servidor. Verifica que el backend esté corriendo en puerto 5000.');
+      setError('No se pudo conectar con el servidor. Verifique que el backend esté activo en el puerto 5000.');
     }
   };
 
   useEffect(() => { fetchEstado(); }, []);
 
-  // Callbacks que reciben el estado actualizado desde los hijos
   const handleApertura = async (cajaNueva) => {
     setCaja(cajaNueva);
-    const resBalance = await fetch(`${API}/balance`);
-    const data = await resBalance.json();
+    const res  = await fetch(`${API}/balance`);
+    const data = await res.json();
     setLibroDiario(data.libroDiario || []);
-    setTab('gastos');          // Avanzar automáticamente a gastos
+    setTab('gastos');
   };
 
   const handleGasto = async (cajaNueva) => {
     setCaja(cajaNueva);
-    const resBalance = await fetch(`${API}/balance`);
-    const data = await resBalance.json();
+    const res  = await fetch(`${API}/balance`);
+    const data = await res.json();
     setLibroDiario(data.libroDiario || []);
   };
 
-  const handleRecuento = (cajaNueva) => {
-    setCaja(cajaNueva);
-  };
+  const handleRecuento = (cajaNueva) => setCaja(cajaNueva);
+
+  const fmt = (n) =>
+    Number(n || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
   return (
     <div className="caja-modulo">
 
-      {/* ── Header del módulo ── */}
+      {/* Header */}
       <div className="caja-modulo-header">
         <div className="caja-modulo-title-wrap">
-          <span className="caja-modulo-icon">💰</span>
+          <div className="caja-modulo-icon-box">CC</div>
           <div>
             <h2 className="caja-modulo-title">Caja Chica</h2>
             <p className="caja-modulo-sub">
               {caja?.abierta
-                ? `📌 Caja abierta · Fondo: $${(caja.fondoInicial || 0).toLocaleString()} · Saldo: $${(caja.saldoDisponible || 0).toLocaleString()}`
-                : '⚠️ Caja sin abrir'}
+                ? `Fondo autorizado: ${fmt(caja.fondoInicial)}  |  Saldo disponible: ${fmt(caja.saldoDisponible)}`
+                : 'Sin apertura activa'}
             </p>
           </div>
         </div>
         <button className="caja-btn-volver" onClick={onVolver}>
-          ← Volver al Menú
+          Volver al Menu Principal
         </button>
       </div>
 
-      {/* ── Error de conexión ── */}
       {error && (
-        <div className="caja-alert caja-alert-err" style={{ marginBottom: '1rem' }}>
+        <div className="caja-alert caja-alert-err" style={{ margin: '1rem 1.5rem 0' }}>
           {error}
         </div>
       )}
 
-      {/* ── Barra de tabs ── */}
+      {/* Tabs */}
       <div className="caja-tabs">
         {TABS.map((t) => (
           <button
@@ -98,7 +95,6 @@ export default function ArqueoCaja({ onVolver }) {
             onClick={() => setTab(t.id)}
           >
             {t.label}
-            {/* Indicador de estado */}
             {t.id === 'apertura' && caja?.abierta && (
               <span className="caja-tab-dot ok" title="Caja abierta" />
             )}
@@ -109,23 +105,13 @@ export default function ArqueoCaja({ onVolver }) {
         ))}
       </div>
 
-      {/* ── Contenido de tabs ── */}
+      {/* Contenido */}
       <div className="caja-tab-content">
-        {tab === 'apertura' && (
-          <AperturaCaja onApertura={handleApertura} />
-        )}
-        {tab === 'gastos' && (
-          <RegistrarGasto caja={caja} onGasto={handleGasto} />
-        )}
-        {tab === 'recuento' && (
-          <RecuentoFisico caja={caja} onRecuento={handleRecuento} />
-        )}
-        {tab === 'reporte' && (
-          <ReporteArqueo caja={caja} />
-        )}
-        {tab === 'diario' && (
-          <LibroDiarioCaja libroDiario={libroDiario} />
-        )}
+        {tab === 'apertura' && <AperturaCaja onApertura={handleApertura} />}
+        {tab === 'gastos'   && <RegistrarGasto caja={caja} onGasto={handleGasto} />}
+        {tab === 'recuento' && <RecuentoFisico caja={caja} onRecuento={handleRecuento} />}
+        {tab === 'reporte'  && <ReporteArqueo  caja={caja} />}
+        {tab === 'diario'   && <LibroDiarioCaja libroDiario={libroDiario} />}
       </div>
     </div>
   );
